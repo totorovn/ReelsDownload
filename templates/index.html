@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Facebook Reels Downloader</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-logo">🎬</span>
+        <span class="sidebar-brand">Reels Downloader</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#loginSection" class="sidebar-link active">
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Đăng nhập</span>
+        </a>
+        <a href="#scrapeSection" class="sidebar-link">
+          <i class="bi bi-search"></i>
+          <span>Thu thập Reels</span>
+        </a>
+        <a href="#downloadSection" class="sidebar-link">
+          <i class="bi bi-download"></i>
+          <span>Download</span>
+        </a>
+        <hr class="sidebar-divider" />
+        <a href="#logSection" class="sidebar-link">
+          <i class="bi bi-journal-text"></i>
+          <span>Activity Log</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="connection-status" id="statusIndicator">
+          <span class="status-dot"></span>
+          <span class="status-text">Đang kết nối...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      <!-- Top Navbar -->
+      <nav class="top-navbar">
+        <button class="btn btn-link sidebar-toggle d-lg-none" id="sidebarToggle">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="navbar-brand">
+          <h1 class="h5 mb-0 text-dark">Facebook Reels Downloader</h1>
+        </div>
+        <div class="navbar-actions">
+          <button class="btn btn-outline-primary btn-sm" onclick="openDownloadFolder()">
+            <i class="bi bi-folder2-open"></i>
+            <span class="d-none d-md-inline ms-1">Mở Folder</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Page Content -->
+      <main class="content-area">
+        <!-- Step 1: Login Card -->
+        <div class="card mb-4" id="loginSection">
+          <div class="card-header d-flex align-items-center">
+            <span class="step-number">1</span>
+            <h5 class="card-title mb-0">Đăng nhập Facebook</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted mb-3">
+              Mở trình duyệt để đăng nhập vào tài khoản Facebook. Cookie sẽ được lưu lại để sử dụng.
+            </p>
+            <div class="login-status-box mb-3" id="loginStatus">
+              <i class="bi bi-hourglass-split text-secondary"></i>
+              <span class="status-message">Đang kiểm tra...</span>
+            </div>
+            <button class="btn btn-primary" id="loginBtn" onclick="startLogin()">
+              <i class="bi bi-box-arrow-in-right"></i>
+              Mở trình duyệt để đăng nhập
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Scrape Card -->
+        <div class="card mb-4" id="scrapeSection">
+          <div class="card-header d-flex align-items-center">
+            <span class="step-number">2</span>
+            <h5 class="card-title mb-0">Thu thập link Reels</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted mb-3">
+              Nhập link profile Facebook để thu thập tất cả link Reels.
+            </p>
+            <div class="row g-2 mb-3">
+              <div class="col-12 col-md-6 col-lg-5">
+                <input
+                  type="text"
+                  id="profileUrl"
+                  class="form-control"
+                  placeholder="https://www.facebook.com/username"
+                />
+              </div>
+              <div class="col-6 col-md-3 col-lg-2">
+                <input
+                  type="number"
+                  id="maxScrolls"
+                  class="form-control"
+                  placeholder="Max scrolls"
+                  value="200"
+                  min="10"
+                  max="1000"
+                  title="Số lần scroll tối đa"
+                />
+              </div>
+              <div class="col-6 col-md-3 col-lg-2">
+                <button class="btn btn-primary w-100" id="scrapeBtn" onclick="startScrape()">
+                  <i class="bi bi-search"></i> Thu thập
+                </button>
+              </div>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="showBrowser" />
+              <label class="form-check-label text-muted" for="showBrowser">
+                <i class="bi bi-eye"></i> Hiển thị browser (test/debug)
+              </label>
+            </div>
+
+            <!-- Scrape Progress -->
+            <div class="progress-section d-none" id="scrapeProgress">
+              <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar" id="scrapeProgressFill" style="width: 0%"></div>
+              </div>
+              <div class="d-flex justify-content-between small text-muted">
+                <span id="scrapeStatus">Đang thu thập...</span>
+                <span id="scrapeCount">0 reels</span>
+              </div>
+            </div>
+
+            <!-- Scraped Profiles Table -->
+            <div class="scraped-profiles mt-4" id="scrapedProfiles">
+              <p class="text-muted">Chưa có profile nào được thu thập</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Download Card -->
+        <div class="card mb-4" id="downloadSection">
+          <div class="card-header d-flex align-items-center">
+            <span class="step-number">3</span>
+            <h5 class="card-title mb-0">Download Videos</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted mb-3">Download tất cả video Reels đã thu thập.</p>
+
+            <div class="row g-2 mb-3">
+              <div class="col-auto">
+                <div class="input-group">
+                  <span class="input-group-text">Threads</span>
+                  <input
+                    type="number"
+                    id="downloadThreads"
+                    class="form-control"
+                    style="width: 70px;"
+                    value="1"
+                    min="1"
+                    max="3"
+                    title="Số luồng download (1-3)"
+                  />
+                </div>
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-success" id="downloadAllBtn" onclick="startDownload()">
+                  <i class="bi bi-download"></i> Download tất cả
+                </button>
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-outline-secondary" id="openFolderBtn" onclick="openDownloadFolder()">
+                  <i class="bi bi-folder2-open"></i> Mở Folder
+                </button>
+              </div>
+              <div class="col-auto d-none" id="stopDownloadBtn">
+                <button class="btn btn-danger" onclick="stopDownload()">
+                  <i class="bi bi-stop-fill"></i> Dừng
+                </button>
+              </div>
+            </div>
+
+            <!-- Download Progress -->
+            <div class="progress-section d-none" id="downloadProgress">
+              <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar bg-success" id="downloadProgressFill" style="width: 0%"></div>
+              </div>
+              <div class="d-flex justify-content-between small text-muted">
+                <span id="downloadStatus">Đang download...</span>
+                <span id="downloadCount">0/0</span>
+              </div>
+              <div class="current-download small text-muted mt-2" id="currentDownload"></div>
+            </div>
+
+            <!-- Downloaded Files Summary -->
+            <div class="downloads-summary mt-4" id="downloadsList">
+              <p class="text-muted">Chưa có video nào được download</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Log Card -->
+        <div class="card" id="logSection">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-journal-text me-2"></i>
+              <h5 class="card-title mb-0">Activity Log</h5>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="clearLog()">
+              <i class="bi bi-trash"></i> Clear
+            </button>
+          </div>
+          <div class="card-body p-0">
+            <div class="log-content" id="logContent">
+              <!-- Logs will appear here -->
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.0/socket.io.min.js"></script>
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>
